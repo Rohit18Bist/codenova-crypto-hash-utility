@@ -1,104 +1,340 @@
 # 🔐 CryptoUtil: Cryptographic Hash & Key Derivation Toolkit
 
-![tests](https://github.com/<your-username>/codenova-crypto-hash-utility/actions/workflows/tests.yml/badge.svg)
-![python](https://img.shields.io/badge/python-3.9%2B-blue)
-![deps](https://img.shields.io/badge/dependencies-none-brightgreen)
-![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![Tests](https://github.com/Rohit18Bist/codenova-crypto-hash-utility/actions/workflows/tests.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-A command-line tool that **demonstrates and explains** how secure hashing, salting, key derivation, HMAC and file-integrity checking work. Built for the **CodeNova Cybersecurity Internship, Batch 02, Task 1**.
+A command-line toolkit that demonstrates and explains secure hashing, salting, key derivation, HMAC authentication, and file-integrity checking.
 
-**Author:** `<Your Name>` · **Stack:** Python 3.9+ standard library only (`hashlib`, `hmac`, `secrets`, `argparse`) · **Cost:** free, zero dependencies
+Developed for the **CodeNova Cybersecurity Internship — Batch 02, Task 1**.
+
+**Author:** Rohit18Bist  
+**Language:** Python 3.9+  
+**Dependencies:** Python standard library only  
+**Cost:** Free — no paid APIs, services, or external packages required.
+
+---
 
 ## ✨ Features
-| Required by the task | Command |
-|---|---|
-| SHA-256 / SHA-512 for text and files | `hash` |
-| Secure salt generation (`secrets`) | `salt` |
-| PBKDF2 with configurable salt & iterations | `pbkdf2` |
-| HMAC generate & verify | `hmac` |
-| Compare a file against a known checksum | `verify` |
 
-| Extra features beyond the brief | Command |
-|---|---|
-| Storable salted password records (`pbkdf2_sha256$iter$salt$key`) | `hash-password`, `check-password` |
-| **Avalanche effect** demo (1 letter changes ~50% of bits) | `avalanche` |
-| **Benchmark**: why more iterations slow attackers | `benchmark` |
-| **Folder integrity manifest** (detects modified / missing / new files) | `manifest`, `check-manifest` |
-| Private password prompt (`getpass`), constant-time comparison, coloured output | built in |
-| 24 unit tests, GitHub Actions CI on Python 3.9–3.12 | `tests/` |
+### Core features
 
-## 🚀 Setup
+| Requirement | Command |
+|---|---|
+| SHA-256 and SHA-512 hashing of text and files | `hash` |
+| Cryptographically secure salt generation | `salt` |
+| PBKDF2 key derivation with configurable iterations | `pbkdf2` |
+| HMAC generation and verification | `hmac` |
+| File checksum verification | `verify` |
+
+### Additional features
+
+| Feature | Command |
+|---|---|
+| Salted password hashing and verification | `hash-password`, `check-password` |
+| Avalanche effect demonstration | `avalanche` |
+| PBKDF2 performance benchmark | `benchmark` |
+| Folder integrity manifest creation and checking | `manifest`, `check-manifest` |
+| Private password prompts | Built in |
+| Constant-time digest comparison | Built in |
+| Automated unit tests and GitHub Actions CI | `tests/` |
+
+---
+
+## 🚀 Installation
+
+### Requirements
+
+- Python 3.9 or newer
+- Git (for cloning the repository)
+
+### Clone the repository
+
 ```bash
-git clone https://github.com/<your-username>/codenova-crypto-hash-utility.git
+git clone https://github.com/Rohit18Bist/codenova-crypto-hash-utility.git
 cd codenova-crypto-hash-utility
-python3 cryptoutil.py --help
 ```
-No `pip install` needed.
+
+No additional package installation is required.
+
+### Check that Python works
+
+On Windows:
+
+```powershell
+py --version
+```
+
+On Linux or macOS:
+
+```bash
+python3 --version
+```
+
+---
 
 ## 📖 Usage
-```bash
-python3 cryptoutil.py hash --text "abc"
-python3 cryptoutil.py hash --file report.pdf --algo sha512
-python3 cryptoutil.py salt --bytes 16
-python3 cryptoutil.py pbkdf2 --iterations 600000          # asks for the password privately
-python3 cryptoutil.py hmac --key sharedsecret --text "pay 100"
-python3 cryptoutil.py hmac --key sharedsecret --text "pay 100" --verify <tag>
-python3 cryptoutil.py verify --file setup.iso --checksum <expected-sha256>
-python3 cryptoutil.py hash-password
-python3 cryptoutil.py check-password --stored "pbkdf2_sha256$600000$<salt>$<key>"
-python3 cryptoutil.py avalanche --a hello --b hellp
-python3 cryptoutil.py benchmark
-python3 cryptoutil.py manifest --dir ./project --out project.sha256
-python3 cryptoutil.py check-manifest --dir ./project --manifest project.sha256
+
+The following examples use the Windows Python launcher (`py`). On Linux or macOS, replace `py` with `python3`.
+
+### 1. Hash text
+
+```powershell
+py cryptoutil.py hash --text "abc"
 ```
-Checks exit with code `0` on success and `1` on failure, so they work in scripts. Run `bash demo.sh` to see every feature in one go.
 
-## 🧪 Tests
-```bash
-python3 -m unittest discover -s tests -v
+### 2. Hash a file using SHA-512
+
+```powershell
+py cryptoutil.py hash --file report.pdf --algo sha512
 ```
-Results are checked against published vectors: NIST SHA-256/SHA-512 (`"abc"`, empty string), RFC 4231 HMAC test case 2, and a PBKDF2-HMAC-SHA256 vector. Negative tests prove tampering, wrong passwords and modified files are detected.
 
-## 🧠 Concepts explained
-**Collision resistance.** A secure hash makes it computationally infeasible to find two different inputs with the same digest. SHA-256 and SHA-512 have no known practical collisions, while MD5 and SHA-1 are broken for security use. So a matching digest is strong evidence a file is unchanged.
+### 3. Generate a secure salt
 
-**Avalanche effect.** Changing one character flips about half of the output bits (`avalanche` command), so similar inputs give unrelated-looking hashes.
+```powershell
+py cryptoutil.py salt --bytes 16
+```
 
-**Salting.** A random, non-secret value added to each password before hashing. It makes identical passwords hash differently, defeats precomputed rainbow tables, and forces attackers to crack each password separately. Salts must be unique and come from a CSPRNG, hence `secrets` and not `random`.
+### 4. Derive a key using PBKDF2
 
-**Key stretching (PBKDF2).** Plain SHA-256 is fast, which helps attackers. PBKDF2 repeats HMAC many times to make every guess costly; the `benchmark` command shows the cost on your machine. Default: 600,000 iterations (OWASP guidance for PBKDF2-HMAC-SHA256). The salt and iteration count are stored with the key.
+```powershell
+py cryptoutil.py pbkdf2 --iterations 600000
+```
 
-**HMAC.** A hash shows a file did not change by accident; an HMAC additionally proves the sender knew the shared secret.
+The tool prompts for the password privately.
 
-**Constant-time comparison.** Digests are compared with `hmac.compare_digest` so response time cannot leak how many characters matched.
+### 5. Generate and verify an HMAC
 
-**Integrity verification.** Download sites publish checksums; `verify` and `check-manifest` compare them with your copy. A mismatch means corruption or tampering.
+```powershell
+py cryptoutil.py hmac --key sharedsecret --text "pay 100"
+```
+
+To verify an existing HMAC tag:
+
+```powershell
+py cryptoutil.py hmac --key sharedsecret --text "pay 100" --verify "YOUR_TAG_HERE"
+```
+
+### 6. Verify a file checksum
+
+```powershell
+py cryptoutil.py verify --file setup.iso --checksum "EXPECTED_SHA256_HERE"
+```
+
+### 7. Hash and verify passwords
+
+```powershell
+py cryptoutil.py hash-password
+```
+
+To check a password against a stored record:
+
+```powershell
+py cryptoutil.py check-password --stored 'YOUR_STORED_RECORD_HERE'
+```
+
+### 8. Demonstrate the avalanche effect
+
+```powershell
+py cryptoutil.py avalanche --a hello --b hellp
+```
+
+### 9. Run a PBKDF2 benchmark
+
+```powershell
+py cryptoutil.py benchmark
+```
+
+### 10. Create and check a folder integrity manifest
+
+```powershell
+py cryptoutil.py manifest --dir ./project --out project.sha256
+```
+
+```powershell
+py cryptoutil.py check-manifest --dir ./project --manifest project.sha256
+```
+
+Run the following to see the available commands and options:
+
+```powershell
+py cryptoutil.py --help
+```
+
+**Note:** Replace example filenames, expected checksums, HMAC tags, and stored records with your own values. Avoid putting real passwords or sensitive keys directly in command-line arguments, because they may be saved in shell history or exposed to other processes.
+
+---
+
+## 🧪 Running the tests
+
+Run all unit tests from the project directory:
+
+```powershell
+py -m unittest discover -s tests -v
+```
+
+The test suite contains **24 unit tests** covering the toolkit's functionality.
+
+Tests include known reference vectors:
+
+- NIST SHA-256 and SHA-512 test vectors.
+- RFC 4231 HMAC test vector.
+- PBKDF2-HMAC-SHA256 reference vector.
+- Negative tests for incorrect passwords, tampered data, and modified files.
+- Command-line interface tests.
+
+### Continuous Integration
+
+GitHub Actions automatically runs the test suite when code is pushed or a pull request is created.
+
+The workflow tests the project against:
+
+- Python 3.9
+- Python 3.10
+- Python 3.11
+- Python 3.12
+
+[View GitHub Actions test results](https://github.com/Rohit18Bist/codenova-crypto-hash-utility/actions)
+
+---
+
+## 🧠 Cryptographic concepts explained
+
+### Collision resistance
+
+A secure cryptographic hash function makes it computationally infeasible to find two different inputs that produce the same digest. SHA-256 and SHA-512 have no known practical collisions. MD5 and SHA-1 are no longer considered secure for collision-resistant applications.
+
+### Avalanche effect
+
+A small change in the input produces a large, unpredictable change in the hash output. The avalanche demonstration shows how changing one character can alter approximately half the output bits.
+
+### Salting
+
+A salt is a random, non-secret value added to a password before key derivation. Unique salts ensure that identical passwords do not produce identical stored password records and make precomputed rainbow-table attacks less useful.
+
+CryptoUtil uses Python's `secrets` module to generate secure random salts.
+
+### Key stretching — PBKDF2
+
+A fast hash function alone is unsuitable for password storage. PBKDF2 repeatedly applies a pseudorandom function to make password guessing more computationally expensive.
+
+The toolkit uses PBKDF2-HMAC-SHA256 and a default iteration count of 600,000.
+
+The salt and iteration count are stored alongside the derived key.
+
+### HMAC
+
+HMAC provides message authentication using a shared secret key. Unlike a plain hash, it can help verify that a message was created by someone possessing the secret key and has not been modified.
+
+### Constant-time comparison
+
+The `hmac.compare_digest` function is used to reduce timing leakage when comparing authentication values.
+
+### File integrity
+
+Checksums can help detect accidental corruption or changes to files. However, an unsigned checksum or manifest does not prove who created it. An attacker who can replace both the files and the manifest may be able to conceal modifications.
+
+---
 
 ## 🗂️ Project structure
+
+```text
+crypto-hash-utility/
+│
+├── cryptoutil.py
+├── README.md
+├── LICENSE
+├── demo.sh
+├── demo_output.txt
+│
+├── tests/
+│   ├── __init__.py
+│   └── test_cryptoutil.py
+│
+├── docs/
+│   └── CODE_WALKTHROUGH.md
+│
+├── screenshots/
+│   ├── 01-hash.png
+│   ├── 02-hmac.png
+│   ├── 03-avalanche.png
+│   ├── 04-benchmark.png
+│   ├── 05-manifest.png
+│   ├── 06-tests.png
+│   └── 07-tests.png
+│
+└── .github/
+    └── workflows/
+        └── tests.yml
 ```
-cryptoutil.py              main tool
-tests/test_cryptoutil.py   24 unit tests
-demo.sh                    runs every feature (used for screenshots)
-docs/CODE_WALKTHROUGH.md   beginner-friendly explanation of the code
-.github/workflows/         CI: tests on every push
+
+---
+
+## 📸 Screenshots and demonstration
+
+The following screenshots demonstrate the main features and test results of CryptoUtil.
+
+### 1. SHA-256 and SHA-512 Hashing
+
+![Hashing Demo](screenshots/01-hash.png)
+
+### 2. HMAC Generation and Verification
+
+![HMAC Demo](screenshots/02-hmac.png)
+
+### 3. Avalanche Effect Demonstration
+
+![Avalanche Effect](screenshots/03-avalanche.png)
+
+### 4. PBKDF2 Benchmark
+
+![PBKDF2 Benchmark](screenshots/04-benchmark.png)
+
+### 5. File Integrity Verification
+
+![File Integrity](screenshots/05-manifest.png)
+
+### 6. Unit Tests — Part 1
+
+![Unit Tests Part 1](screenshots/06-tests.png)
+
+### 7. Unit Tests — Part 2
+
+![Unit Tests Part 2](screenshots/07-tests.png)
+
+### Demonstration script
+
+The project also includes a demonstration script:
+
+```bash
+bash demo.sh
 ```
 
-## 📸 Screenshots
-> Replace these with your own screenshots (see `demo.sh`).
+It runs examples of the toolkit's features and can be used to demonstrate the CLI functionality.
 
-| | |
-|---|---|
-| ![hash](screenshots/01-hash.png) | ![hmac](screenshots/02-hmac.png) |
-| ![avalanche](screenshots/03-avalanche.png) | ![benchmark](screenshots/04-benchmark.png) |
-| ![manifest](screenshots/05-manifest.png) | ![tests](screenshots/06-tests.png) |
+---
 
-## ⚠️ Limitations & ethics
-- Educational tool. For production password storage prefer a maintained library using Argon2, scrypt or bcrypt (PBKDF2 is NIST-approved but less GPU-resistant).
-- Passing secrets with `--key`/`--password` on the command line can be saved in shell history; for `pbkdf2`, `hash-password` and `check-password`, omit `--password` to be prompted privately.
-- The tool only hashes and verifies data you give it. It does not crack hashes or attack any system.
+## ⚠️ Limitations and ethical use
 
-## 🔭 Ideas for future work
-Argon2/scrypt comparison, a password-strength estimator, signing manifests with HMAC, a small GUI.
+- This project is designed for learning and demonstration.
+- For production password storage, consider established password-hashing solutions such as Argon2id, scrypt, or bcrypt.
+- PBKDF2 is a recognised password-based key derivation function, but it may be less resistant to GPU-based attacks than memory-hard alternatives.
+- Passing secrets through command-line arguments may expose them through shell history or process listings. Use private prompts where supported.
+- The folder integrity manifest is not digitally signed. It detects changes relative to the recorded checksums but does not independently authenticate the manifest.
+- This tool only hashes and verifies data supplied by the user. It does not crack passwords, break encryption, or attack systems.
+
+---
+
+## 🔭 Future improvements
+
+- Compare PBKDF2 with Argon2id and scrypt.
+- Add password-strength estimation.
+- Support HMAC-signed integrity manifests.
+- Develop a graphical user interface.
+
+---
 
 ## 📄 License
-MIT, see `LICENSE`.
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
