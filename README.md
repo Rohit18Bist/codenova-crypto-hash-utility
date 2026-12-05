@@ -118,9 +118,24 @@ py cryptoutil.py hmac --key sharedsecret --text "pay 100" --verify "YOUR_TAG_HER
 
 ### 6. Verify a file checksum
 
+Calculate a file's SHA-256 checksum:
+
 ```powershell
-py cryptoutil.py verify --file setup.iso --checksum "EXPECTED_SHA256_HERE"
+py cryptoutil.py hash --file sample.txt --algo sha256
 ```
+
+Verify the file against a known checksum:
+
+```powershell
+py cryptoutil.py verify --file sample.txt --checksum "EXPECTED_SHA256_HERE" --algo sha256
+```
+
+Possible results:
+
+- `MATCH` — The calculated checksum matches the expected checksum.
+- `MISMATCH` — The file contents differ from those represented by the expected checksum.
+
+This feature helps detect accidental file corruption or unexpected modifications.
 
 ### 7. Hash and verify passwords
 
@@ -148,9 +163,13 @@ py cryptoutil.py benchmark
 
 ### 10. Create and check a folder integrity manifest
 
+Create a manifest:
+
 ```powershell
 py cryptoutil.py manifest --dir ./project --out project.sha256
 ```
+
+Check the manifest:
 
 ```powershell
 py cryptoutil.py check-manifest --dir ./project --manifest project.sha256
@@ -262,7 +281,9 @@ crypto-hash-utility/
 │   ├── 04-benchmark.png
 │   ├── 05-manifest.png
 │   ├── 06-tests.png
-│   └── 07-tests.png
+│   ├── 07-tests.png
+│   ├── 08-checksum-match.png
+│   └── 09-checksum-mismatch.png
 │
 └── .github/
     └── workflows/
@@ -291,7 +312,7 @@ The following screenshots demonstrate the main features and test results of Cryp
 
 ![PBKDF2 Benchmark](screenshots/04-benchmark.png)
 
-### 5. File Integrity Verification
+### 5. Folder File Integrity Manifest
 
 ![File Integrity](screenshots/05-manifest.png)
 
@@ -302,6 +323,18 @@ The following screenshots demonstrate the main features and test results of Cryp
 ### 7. Unit Tests — Part 2
 
 ![Unit Tests Part 2](screenshots/07-tests.png)
+
+### 8. File Checksum Verification — MATCH
+
+![Checksum Match](screenshots/08-checksum-match.png)
+
+The screenshot demonstrates successful verification when the actual file checksum matches the expected checksum.
+
+### 9. File Checksum Verification — MISMATCH
+
+![Checksum Mismatch](screenshots/09-checksum-mismatch.png)
+
+The screenshot demonstrates modification detection when the file contents change and the actual checksum no longer matches the expected checksum.
 
 ### Demonstration script
 
