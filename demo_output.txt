@@ -1,0 +1,89 @@
+
+$ python3 cryptoutil.py hash --text abc
+SHA256 of 'abc'
+  ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+
+$ python3 cryptoutil.py hash --file sample.txt --algo sha512
+SHA512 of sample.txt
+  746892c7755d4d2443756228dd642e2a88cd571b1678be080a55bc98d32f0d0f6d7213f5b74d6e50a55aed767a484de57ac959ad8981854975a68592fbd1875d
+
+$ python3 cryptoutil.py salt --bytes 16
+Random salt (16 bytes, hex):
+  332000121ba955d74ba64c151a35255b
+
+$ python3 cryptoutil.py pbkdf2 --password "correct horse battery" --iterations 600000
+PBKDF2-HMAC-SHA256
+  salt (hex)  : 1a8ffbdece45b970ebed9c125c5b1c5d  <- auto-generated, store it!
+  iterations  : 600,000
+  key length  : 32 bytes
+  derived key : 020d5a530a687cfcc8e8882c1ef8bb9558a7ab3e99cbf6295c686ba1612669d1
+
+$ python3 cryptoutil.py hmac --key sharedsecret --text "pay 100"
+HMAC-SHA256
+  35827d45fda7afc91286ede86ca3afe18fe05e0f45da57cd81a760148709a1d3
+
+$ python3 cryptoutil.py hmac --key sharedsecret --text "pay 100" --verify 35827d45fda7afc91286ede86ca3afe18fe05e0f45da57cd81a760148709a1d3
+HMAC VALID: message is authentic and unmodified.
+
+$ python3 cryptoutil.py hmac --key sharedsecret --text "pay 900" --verify 35827d45fda7afc91286ede86ca3afe18fe05e0f45da57cd81a760148709a1d3
+HMAC INVALID: wrong key, or the message was tampered with.
+
+$ python3 cryptoutil.py verify --file sample.txt --checksum 1cb82eefecb2c84630d3d7c3248d59936472bb2a76ac0fadedcc65e451990eba
+File     : sample.txt
+Expected : 1cb82eefecb2c84630d3d7c3248d59936472bb2a76ac0fadedcc65e451990eba
+Actual   : 1cb82eefecb2c84630d3d7c3248d59936472bb2a76ac0fadedcc65e451990eba
+RESULT: MATCH - file is intact.
+
+$ python3 cryptoutil.py verify --file sample.txt --checksum 0000000000000000000000000000000000000000000000000000000000000000
+File     : sample.txt
+Expected : 0000000000000000000000000000000000000000000000000000000000000000
+Actual   : 1cb82eefecb2c84630d3d7c3248d59936472bb2a76ac0fadedcc65e451990eba
+RESULT: MISMATCH - file is corrupted or has been modified!
+
+$ python3 cryptoutil.py avalanche --a hello --b hellp
+Input A: 'hello'
+  2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+Input B: 'hellp'
+  fdd7585e08c4e2afd71dcabdb4636c89d557a3f42db9e2040c8bbd1708aa4ce7
+
+131 of 256 bits differ (51.2%).
+A good hash flips about half the bits for ANY tiny input change (the avalanche effect),
+so you cannot guess how close one input is to another by looking at their hashes.
+
+$ python3 cryptoutil.py benchmark
+PBKDF2-HMAC-SHA256 cost on THIS computer
+    iterations |  time per guess |  guesses/sec (1 core)
+  -------------+-----------------+----------------------
+         1,000 |          0.2 ms |                 4,325
+        10,000 |          1.9 ms |                   530
+       100,000 |         19.0 ms |                    53
+       600,000 |        112.4 ms |                     9
+
+More iterations -> each password guess costs an attacker more time.
+Pick the highest value your login server can tolerate (OWASP: >= 600,000 for SHA-256).
+
+stored record: pbkdf2_sha256$600000$713698cf571db55d427ce461ea35505a$b021d598919c608e2065637f5de1306f5cc2e92dfd0ec75b4a785c3ef26aebbe
+
+$ python3 cryptoutil.py check-password --password "S3cure!pass" --stored pbkdf2_sha256$600000$713698cf571db55d427ce461ea35505a$b021d598919c608e2065637f5de1306f5cc2e92dfd0ec75b4a785c3ef26aebbe
+PASSWORD CORRECT
+
+$ python3 cryptoutil.py check-password --password wrong-guess --stored pbkdf2_sha256$600000$713698cf571db55d427ce461ea35505a$b021d598919c608e2065637f5de1306f5cc2e92dfd0ec75b4a785c3ef26aebbe
+PASSWORD INCORRECT
+
+$ python3 cryptoutil.py manifest --dir demo_folder --out demo.sha256
+Fingerprinted 2 file(s) with SHA256 -> demo.sha256
+
+$ python3 cryptoutil.py check-manifest --dir demo_folder --manifest demo.sha256
+  OK       a.txt
+  OK       docs/b.txt
+
+2 ok, 0 modified, 0 missing, 0 new
+INTEGRITY CHECK PASSED
+
+$ python3 cryptoutil.py check-manifest --dir demo_folder --manifest demo.sha256
+  MODIFIED a.txt
+  MISSING  docs/b.txt
+  NEW      new.txt
+
+0 ok, 1 modified, 1 missing, 1 new
+INTEGRITY CHECK FAILED
